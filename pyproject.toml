@@ -1,0 +1,56 @@
+# free signals: https://194-242-56-10.sslip.io/m/gh
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+# Distribution name. Deliberately NOT "quantui": that name is already taken on
+# PyPI by an unrelated project (The-Schultz-Lab/QuantUI, a DFT frontend), so
+# claiming it would make this package unpublishable. The app, repo, console
+# script and user-facing identity are all "quantui" regardless. Revisit before
+# the first PyPI release and pick a free name.
+name = "unsloth-quant-tui"
+version = "0.10.5"
+description = "QuantUI — terminal UI for multi-family model quantization (Unsloth GGUF + ComfyUI convert_to_quant)."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "QuantUI contributors" }]
+dependencies = [
+    "textual>=0.78.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+    # The native GGUF modules (gguf_export, gguf_qkernels, quant_validator,
+    # dtype_cast, stream_quant, tensor_quant) import numpy, and ~11 test modules
+    # import it at module level. Without it here a clean dev install cannot even
+    # collect the test suite.
+    "numpy",
+    # quantui/worker.py uses transformers.AutoConfig and the arch-gate tests
+    # monkeypatch it, so the headless suite needs transformers importable even
+    # though no torch is present.
+    "transformers",
+    # quantui/quant_validator.py reads safetensors through the numpy backend
+    # (no torch), and the parity/pt-convert tests import it directly.
+    "safetensors",
+]
+torch-test = [
+    "torch",
+    "safetensors",
+    "numpy",
+]
+
+[project.scripts]
+quantui = "quantui.__main__:main"
+
+[tool.setuptools]
+packages = ["quantui"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
